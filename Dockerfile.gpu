@@ -1,0 +1,22 @@
+# GPU Dockerfile: Use on Runpod (NVIDIA CUDA image) — DO NOT build on Mac (no CUDA)
+FROM nvidia/cuda:12.8.0-cudnn-devel-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-distutils wget git curl && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN wget https://bootstrap.pypa.io/get-pip.py -O /tmp/get-pip.py && \
+    python3.11 /tmp/get-pip.py && rm /tmp/get-pip.py
+
+# Install PyTorch for CUDA 12.8 (adjust if Runpod uses different CUDA)
+RUN python3.11 -m pip install --no-cache-dir \
+    "torch==2.2.0" --index-url https://download.pytorch.org/whl/cu128 \
+    transformers accelerate safetensors fastapi uvicorn
+
+WORKDIR /app
+COPY main.py .
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
