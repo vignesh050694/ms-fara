@@ -48,8 +48,13 @@ status codes in `app/api/exception_handlers.py`, so no layer below the API knows
 | GET | `/api/v1/items/{id}` | 404 if missing |
 | PATCH | `/api/v1/items/{id}` | partial update; 409 on duplicate name |
 | DELETE | `/api/v1/items/{id}` | 204 |
+| GET | `/api/v1/tenants` | `limit` (1–200, default 50), `offset`; total in `x-total-count`; excludes soft-deleted |
+| POST | `/api/v1/tenants` | 201; 409 on duplicate code; tier default FREE |
+| GET | `/api/v1/tenants/{id}` | 404 if missing or soft-deleted |
+| PATCH | `/api/v1/tenants/{id}` | partial update; 409 on duplicate code |
+| DELETE | `/api/v1/tenants/{id}` | 204 soft delete (`is_deleted=true`) |
 
-`items` is a reference resource demonstrating the layering — replace or extend it.
+`items` is a reference resource demonstrating the layering. `tenants` is the multi-tenant foundation resource (soft delete; `is_active` remains independently visible).
 
 ## Local setup
 
